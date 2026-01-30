@@ -1,0 +1,75 @@
+<view class="container">
+  <image class="page-bg" src="/images/bg_campus.png" mode="aspectFill"></image>
+
+  <view class="user-pill">
+    <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
+    <view class="user-meta">
+      <text class="nickname-text">{{userInfo.nickName}}</text>
+      <view class="score-tag">{{userInfo.points}} 积分</view>
+    </view>
+  </view>
+
+  <view class="panda-interaction">
+    <text>熊猫数字人互动</text>
+    <image class="panda-mini" src="/images/icon-panda-face.png"></image>
+  </view>
+
+  <view class="aqi-floater">
+    <view class="aqi-circle">
+      <text class="aqi-label">{{aqiLevel}}</text>
+      <text class="aqi-num">{{aqiValue}}</text>
+      <text class="aqi-desc">空气指数</text>
+    </view>
+  </view>
+
+  <view class="top-nav-row">
+    <block wx:for="{{topNavList}}" wx:key="name">
+      <view class="nav-btn" bindtap="navigateToPage" data-url="{{item.url}}">
+        <image class="nav-btn-icon" src="{{item.icon}}"></image>
+        <text>{{item.name}}</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="bottom-panel">
+    
+    <view class="left-panel">
+      <view class="panel-header">
+        <image class="header-icon" src="/images/icon-leaf-check.png"></image>
+        <text class="header-title">低碳行为</text>
+      </view>
+      
+      <scroll-view scroll-y class="behavior-list" type="list">
+        <view wx:if="{{todayBehaviors.length === 0}}" class="empty-tip">今日暂无记录</view>
+        <block wx:for="{{todayBehaviors}}" wx:key="time">
+          <view class="behavior-item">
+            <view class="behavior-time">{{item.time}}</view>
+            <view class="behavior-content">
+              <text class="action-name">{{item.task_name}}</text>
+              <text class="points-add">+{{item.points_earned}}</text>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+
+    <view class="right-panel">
+      <view class="badge-item badge-blue" bindtap="onTapFeature" data-name="低碳文教">
+        <text>低碳</text><text>文教</text>
+      </view>
+
+      <view class="badge-item badge-cyan" bindtap="onTapFeature" data-name="蓉城地图">
+        <text>蓉城</text><text>地图</text>
+      </view>
+
+      <view class="badge-item badge-orange" bindtap="onTapFeature" data-name="赚积分">
+        <text>轻松</text><text>赚积分</text>
+      </view>
+    </view>
+
+    <view class="mall-entry" bindtap="onTapFeature" data-name="普惠商城">
+      <image class="mall-img" src="/images/icon-mall-basket.png"></image>
+      <text class="mall-title">普惠商城</text>
+    </view>
+  </view>
+</view>
