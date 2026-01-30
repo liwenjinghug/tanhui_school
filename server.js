@@ -74,6 +74,38 @@ app.get('/api/home/tasks', (req, res) => {
     });
 });
 
+// 4. (新增) 更新用户信息接口 - 用于个人中心修改头像/昵称
+app.post('/api/updateUser', (req, res) => {
+    const { openid, field, value } = req.body;
+
+    console.log(`收到更新请求: 用户[${openid}] 修改 [${field}] 为 [${value}]`);
+
+    if (!openid || !field || !value) {
+        return res.status(400).json({ error: '参数不完整' });
+    }
+
+    // 字段映射：前端传来的驼峰命名 -> 数据库的下划线命名
+    let dbColumn = '';
+    if (field === 'avatarUrl') {
+        dbColumn = 'avatar_url';
+    } else if (field === 'nickName') {
+        dbColumn = 'nickname';
+    } else {
+        return res.status(400).json({ error: '不支持修改该字段' });
+    }
+
+    // 执行更新 SQL
+    const sql = `UPDATE sys_user SET ${dbColumn} = ? WHERE openid = ?`;
+
+    db.query(sql, [value, openid], (err, result) => {
+        if (err) {
+            console.error('更新用户信息失败:', err);
+            return res.status(500).json({ error: '数据库更新失败' });
+        }
+        res.json({ success: true, message: '更新成功' });
+    });
+});
+
 // 启动服务
 app.listen(3000, () => {
     console.log('🚀 后端服务器已启动：http://localhost:3000');

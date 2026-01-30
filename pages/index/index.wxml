@@ -1,11 +1,11 @@
 <view class="container">
   <image class="page-bg" src="/images/bg_campus.png" mode="aspectFill"></image>
 
-  <view class="user-pill">
+  <view class="user-pill" bindtap="navigateToPage" data-url="/pages/user/user">
     <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
     <view class="user-meta">
       <text class="nickname-text">{{userInfo.nickName}}</text>
-      <view class="score-tag">{{userInfo.points}} 积分</view>
+      <view class="score-tag">{{userInfo.points}} 18积分</view>
     </view>
   </view>
 
@@ -14,11 +14,11 @@
     <image class="panda-mini" src="/images/icon-panda-face.png"></image>
   </view>
 
-  <view class="aqi-floater">
+  <view class="aqi-floater" bindtap="onOpenAQI">
     <view class="aqi-circle">
       <text class="aqi-label">{{aqiLevel}}</text>
       <text class="aqi-num">{{aqiValue}}</text>
-      <text class="aqi-desc">空气指数</text>
+      <text class="aqi-desc">{{currentCity}}</text>
     </view>
   </view>
 
@@ -54,22 +54,55 @@
     </view>
 
     <view class="right-panel">
+      
       <view class="badge-item badge-blue" bindtap="onTapFeature" data-name="低碳文教">
-        <text>低碳</text><text>文教</text>
+        <text>低碳</text><text>常识</text>
       </view>
 
       <view class="badge-item badge-cyan" bindtap="onTapFeature" data-name="蓉城地图">
-        <text>蓉城</text><text>地图</text>
+        <text>低碳</text><text>挑战</text>
       </view>
 
       <view class="badge-item badge-orange" bindtap="onTapFeature" data-name="赚积分">
         <text>轻松</text><text>赚积分</text>
       </view>
+
     </view>
 
-    <view class="mall-entry" bindtap="onTapFeature" data-name="普惠商城">
+    <view class="mall-entry" bindtap="onTapFeature" data-name="兑换中心">
       <image class="mall-img" src="/images/icon-mall-basket.png"></image>
-      <text class="mall-title">普惠商城</text>
+      <text class="mall-title">兑换中心</text>
     </view>
   </view>
+
+  <view class="aqi-modal-mask" wx:if="{{showAQIModal}}" bindtap="onCloseAQI">
+    <view class="aqi-modal-content" catchtap="return"> 
+      
+      <view class="modal-header">
+        <text class="modal-title">{{currentCity}}空气趋势</text>
+        <view class="close-btn" bindtap="onCloseAQI">×</view>
+      </view>
+
+      <view class="detail-grid">
+        <view class="grid-item"><text class="grid-val">{{aqiDetails.pm25}}</text><text class="grid-label">PM2.5</text></view>
+        <view class="grid-item"><text class="grid-val">{{aqiDetails.pm10}}</text><text class="grid-label">PM10</text></view>
+        <view class="grid-item"><text class="grid-val">{{aqiDetails.no2}}</text><text class="grid-label">NO₂</text></view>
+        <view class="grid-item"><text class="grid-val">{{aqiDetails.so2}}</text><text class="grid-label">SO₂</text></view>
+      </view>
+
+      <view class="chart-section">
+        <text class="section-title">未来7天空气预测</text>
+        <view class="chart-box">
+          <ec-canvas id="mychart-dom-line" canvas-id="mychart-line" ec="{{ ec }}"></ec-canvas>
+        </view>
+      </view>
+
+      <view class="analysis-box">
+        <view class="analysis-tag">分析</view>
+        <text class="analysis-text">根据气象大数据分析，未来一周{{currentCity}}空气质量持续优良，无明显污染过程，非常适宜户外运动和开窗通风。</text>
+      </view>
+
+    </view>
+  </view>
+
 </view>
