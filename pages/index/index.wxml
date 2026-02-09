@@ -5,7 +5,7 @@
     <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
     <view class="user-meta">
       <text class="nickname-text">{{userInfo.nickName}}</text>
-      <view class="score-tag">{{userInfo.points}} 18积分</view>
+      <view class="score-tag">{{userInfo.points}} 积分</view>
     </view>
   </view>
 

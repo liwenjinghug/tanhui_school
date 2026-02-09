@@ -110,7 +110,10 @@ Page({
   },
 
   onShow() {
-    this.checkLoginStatus();
+    this.checkLoginStatus(); // 先读缓存显示基本信息
+    
+    // 🚀 新增：每次回到首页，都去服务器拉取最新的积分
+    this.syncUserPoints();
 
     // 逻辑：如果当前没有定位城市，就发起定位；否则检查是否需要自动刷新
     if (this.data.currentCity === '定位中...' || this.data.currentCity === '定位失败') {
@@ -118,6 +121,42 @@ Page({
     } else {
       this.checkAutoRefreshAQI();
     }
+  },
+
+  // --- 新增函数：同步用户最新积分 ---
+  syncUserPoints() {
+    const userProfile = wx.getStorageSync('userProfile');
+    if (!userProfile || !userProfile.openid) return;
+
+    wx.request({
+      url: 'http://localhost:3000/api/user/info', // 调用刚才写的接口
+      method: 'GET',
+      data: { openid: userProfile.openid },
+      success: (res) => {
+        if (res.statusCode === 200 && res.data) {
+          const remoteUser = res.data;
+          
+          console.log('积分同步成功，当前积分为:', remoteUser.points);
+
+          // 1. 更新页面显示
+          this.setData({
+            'userInfo.points': remoteUser.points,
+            // 顺便把昵称头像也同步一下，防止数据库改了这边没变
+            'userInfo.nickName': remoteUser.nickname || userProfile.nickName, 
+            'userInfo.avatarUrl': remoteUser.avatar_url || userProfile.avatarUrl
+          });
+
+          // 2. 更新本地缓存 (关键！下次进来就准了)
+          userProfile.points = remoteUser.points;
+          userProfile.nickName = remoteUser.nickname || userProfile.nickName;
+          userProfile.avatarUrl = remoteUser.avatar_url || userProfile.avatarUrl;
+          wx.setStorageSync('userProfile', userProfile);
+        }
+      },
+      fail: (err) => {
+        console.error('积分同步失败', err);
+      }
+    });
   },
 
   // --- 核心功能 1：腾讯IP定位 ---
